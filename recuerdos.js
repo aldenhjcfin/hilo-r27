@@ -17,23 +17,23 @@ window.NUESTRA = {
 
 
   recuerdos: [
-    { archivo: "recuerdos/foto1.JPEG", texto: "" },
-    { archivo: "recuerdos/foto2.JPEG", texto: "" },
+    { archivo: "recuerdos/foto1.jpeg", texto: "" },
+    { archivo: "recuerdos/foto2.jpeg", texto: "" },
     { archivo: "recuerdos/video1.mp4", texto: "", sonido: false },
     { archivo: "recuerdos/video2.mp4", texto: "", sonido: false },
-    { archivo: "recuerdos/foto3.JPEG", texto: "" },
-    { archivo: "recuerdos/foto4.JPEG", texto: "" },
+    { archivo: "recuerdos/foto3.jpeg", texto: "" },
+    { archivo: "recuerdos/foto4.jpeg", texto: "" },
     { archivo: "recuerdos/video3.mp4", texto: "", sonido: false },
-    { archivo: "recuerdos/foto5.JPEG", texto: "" },
-    { archivo: "recuerdos/foto6.JPEG", texto: "" },
+    { archivo: "recuerdos/foto5.jpeg", texto: "" },
+    { archivo: "recuerdos/foto6.jpeg", texto: "" },
     { archivo: "recuerdos/video4.mp4", texto: "", sonido: false },
-    { archivo: "recuerdos/foto7.JPEG", texto: "" },
-    { archivo: "recuerdos/foto8.JPEG", texto: "" },
+    { archivo: "recuerdos/foto7.jpeg", texto: "" },
+    { archivo: "recuerdos/foto8.jpeg", texto: "" },
     { archivo: "recuerdos/video5.mp4", texto: "", sonido: false },
-    { archivo: "recuerdos/foto9.JPEG", texto: "" },
-    { archivo: "recuerdos/foto10.JPEG", texto: "" },
-    { archivo: "recuerdos/foto11.JPEG", texto: "" },
-    { archivo: "recuerdos/foto12.JPEG", texto: "" }
+    { archivo: "recuerdos/foto9.jpeg", texto: "" },
+    { archivo: "recuerdos/foto10.jpeg", texto: "" },
+    { archivo: "recuerdos/foto11.jpeg", texto: "" },
+    { archivo: "recuerdos/foto12.jpeg", texto: "" }
   ],
 
   // Opcional, al estilo Wrapped. Ejemplo:  { numero: "12", texto: "citas que no olvido" },
