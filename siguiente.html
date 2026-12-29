@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nuestra historia</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#ffeef3;font-family:Georgia,"Times New Roman",serif}
+  #petalos{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5;transition:opacity 1s}
+  .pantalla{position:fixed;inset:0;opacity:0;visibility:hidden;transition:opacity 1s,visibility 0s 1s}
+  .pantalla.activa{opacity:1;visibility:visible;transition:opacity 1s}
+
+  /* ---- Carta ---- */
+  #carta{overflow-y:auto;display:flex;padding:64px 20px 150px;
+    background:radial-gradient(circle at 50% 25%,rgba(168,72,110,.30),rgba(44,12,26,.6) 45%,#000 80%)}
+  .hoja{position:relative;margin:auto;width:min(100%,520px);padding:44px 28px 38px;border-radius:24px;text-align:center;
+    background:linear-gradient(168deg,rgba(36,14,26,.82),rgba(14,5,10,.88));border:1px solid rgba(255,183,204,.3);
+    box-shadow:0 24px 70px rgba(0,0,0,.7),0 0 44px rgba(255,156,188,.12)}
+  .flor{position:absolute;width:62px;height:62px;color:#ffb7cc;filter:drop-shadow(0 0 10px rgba(255,160,194,.6))}
+  .flor.a{top:-24px;left:-12px}.flor.b{bottom:-24px;right:-12px}
+  .flor.c{top:-12px;right:18px;width:34px;height:34px;opacity:.7}.flor.d{bottom:-12px;left:22px;width:34px;height:34px;opacity:.7}
+  h1,h2{font-weight:400;font-style:italic;margin:0;text-shadow:0 0 22px rgba(255,160,194,.45)}
+  .hoja h1{font-size:clamp(23px,6vw,30px);margin-bottom:20px}
+  .hoja p{margin:0 0 16px;font-size:clamp(16px,4.3vw,19px);line-height:1.75;white-space:pre-wrap}
+  .aparece{opacity:0;transform:translateY(12px);transition:opacity 1s,transform 1s}
+  .aparece.ya{opacity:1;transform:none}
+
+  /* ---- Estrella fugaz ---- */
+  #estrella{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));width:150px;margin-left:-75px;z-index:8;
+    background:none;border:0;padding:0;color:#ffe9b8;font:italic 14px Georgia,serif;cursor:pointer;display:none;text-align:center}
+  #estrella .astro{position:relative;display:block;width:54px;height:54px;margin:0 auto 4px}
+  #estrella svg{position:relative;width:54px;height:54px;filter:drop-shadow(0 0 14px #ffd98a)}
+  #estrella.lista svg{animation:late 1.8s ease-in-out infinite}
+  #estrella .cola{position:absolute;left:27px;top:26px;width:170px;height:3px;border-radius:3px;transform-origin:0 50%;
+    background:linear-gradient(90deg,#fff6d8,rgba(255,200,120,0));transition:opacity .6s}
+  #estrella small{display:block;opacity:0;transition:opacity .8s;font-size:14px}
+  #estrella.lista small{opacity:.9} #estrella.lista .cola{opacity:0}
+  @keyframes late{50%{transform:scale(1.18)}}
+
+  /* ---- Recuerdos ---- */
+  #historia{touch-action:none;user-select:none;cursor:pointer}
+  #barras{position:absolute;left:12px;right:12px;top:calc(52px + env(safe-area-inset-top));display:flex;gap:4px;z-index:4}
+  #barras i{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.22);overflow:hidden}
+  #barras b{display:block;height:100%;width:0;background:#ffb7cc}
+  .lamina{position:absolute;inset:0;overflow:hidden;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:76px 18px 46px;text-align:center;gap:18px}
+  .fondo{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(28px) brightness(.35)}
+  .marco{position:relative;flex:0 1 auto;min-height:0;max-width:100%;display:flex;justify-content:center}
+  .marco img,.marco video{display:block;max-width:100%;max-height:68vh;border-radius:18px;box-shadow:0 18px 60px rgba(0,0,0,.65)}
+  .frase{position:relative;margin:0;font-style:italic;font-size:clamp(17px,4.8vw,23px);line-height:1.45;max-width:520px;text-shadow:0 2px 14px #000}
+  .grande{position:relative;font-size:clamp(38px,11vw,66px)}
+  .numero{position:relative;font-size:clamp(90px,30vw,170px);line-height:1;color:#ff5a7e;text-shadow:0 0 40px rgba(255,60,110,.5)}
+  .falta{padding:60px 26px;border:1px dashed #ffb7cc;border-radius:18px;font-size:15px;line-height:1.6}
+  .rosa{background:radial-gradient(circle at 50% 40%,#4a1028,#000 72%)}
+
+  /* Transiciones */
+  .t-zoom{animation:zoom 1s ease both}       @keyframes zoom{from{opacity:0;transform:scale(1.18)}}
+  .t-desliza{animation:desliza .9s cubic-bezier(.2,.8,.2,1) both} @keyframes desliza{from{transform:translateX(100%)}}
+  .t-circulo{animation:circulo 1.1s ease both} @keyframes circulo{from{clip-path:circle(0 at 50% 50%)}to{clip-path:circle(150% at 50% 50%)}}
+  .t-bruma{animation:bruma 1.1s ease both}   @keyframes bruma{from{opacity:0;filter:blur(24px)}}
+  .t-polaroid{animation:entra .8s ease both} @keyframes entra{from{opacity:0}}
+  .t-polaroid .marco{animation:cae 1.1s cubic-bezier(.2,1.2,.3,1) both;background:#fff6f8;padding:10px 10px 34px;border-radius:8px}
+  .t-polaroid .marco img,.t-polaroid .marco video{border-radius:3px;max-height:60vh}
+  @keyframes cae{from{transform:translateY(-110vh) rotate(-14deg)}to{transform:rotate(-2.5deg)}}
+  .marco img{animation:respira 9s ease-out both} @keyframes respira{to{transform:scale(1.045)}}
+
+  #historia.activa ~ #petalos{opacity:.45}
+  #panecillo.activa ~ #petalos{opacity:0}
+
+  /* ---- Final ---- */
+  #final{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:30px;text-align:center;background:#000}
+  #final svg{width:min(70vw,300px);overflow:visible;filter:drop-shadow(0 0 10px #ff2a55)}
+  #hilo{fill:none;stroke:#e01e4d;stroke-width:2.6;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1}
+  #final.activa #hilo{transition:stroke-dashoffset 4s ease-in-out .5s;stroke-dashoffset:0}
+  #final h2{font-size:clamp(25px,7vw,36px)} #final p{margin:0;font-size:20px}
+  .final-botones{display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:14px}
+  #otra{margin:0;background:#c8102e;color:#fff;border:0;border-radius:30px;padding:12px 28px;font:17px Georgia,serif;cursor:pointer;transition:transform .2s,filter .2s}
+  #otra:hover,#otra:active{filter:brightness(1.1);transform:translateY(-1px)}
+  #ir-2027{margin:0;background:linear-gradient(135deg,#ffd6e4,#ffb7cc);color:#421326;
+    border:1px solid rgba(255,240,246,.82);border-radius:30px;padding:13px 30px;
+    font:italic 17px Georgia,"Times New Roman",serif;letter-spacing:.02em;cursor:pointer;
+    box-shadow:0 0 24px rgba(255,183,204,.48),0 8px 26px rgba(0,0,0,.45);
+    transition:transform .25s ease,box-shadow .25s ease,filter .25s ease}
+  #ir-2027:hover,#ir-2027:active{transform:translateY(-2px);filter:brightness(1.05);
+    box-shadow:0 0 34px rgba(255,183,204,.78),0 10px 28px rgba(0,0,0,.5)}
+
+  /* ---- Mensaje previo al Panecillo ---- */
+  #previa-fuegos{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:36px 28px;text-align:center;cursor:pointer;
+    background:radial-gradient(circle at 50% 50%,rgba(168,72,110,.18),rgba(0,0,0,0) 65%),#000}
+  #previa-texto{margin:0;max-width:540px;font-style:italic;font-size:clamp(22px,5.8vw,34px);line-height:1.5;color:#ffeef3;
+    text-shadow:0 0 24px rgba(255,183,204,.45),0 2px 16px #000;opacity:0;transform:translateY(14px);transition:opacity 1.6s ease,transform 1.6s ease}
+  #previa-texto.ya{opacity:1;transform:none}
+  #previa-hint{font:12px/1 Consolas,"Courier New",monospace;letter-spacing:.18em;text-transform:lowercase;
+    color:rgba(255,208,224,.56);opacity:0;transition:opacity 1s ease}
+  #previa-hint.ya{opacity:1}
+
+  /* ---- El Panecillo (sin modificar panecillo.html) ---- */
+  #panecillo{z-index:20;background:#000}
+  #panecillo-frame{display:block;width:100%;height:100%;border:0;background:#000}
+  #cerrar-panecillo{position:absolute;top:calc(14px + env(safe-area-inset-top));right:calc(14px + env(safe-area-inset-right));z-index:22;
+    background:rgba(0,0,0,.28);border:0;border-radius:999px;padding:8px 12px;color:rgba(255,230,176,.5);
+    font:12px/1 Consolas,"Courier New",monospace;letter-spacing:.14em;text-transform:lowercase;cursor:pointer;transition:color .25s,background .25s}
+  #cerrar-panecillo:hover,#cerrar-panecillo:active{color:rgba(255,238,200,.95);background:rgba(0,0,0,.55)}
+</style>
+</head>
+<body>
+<section id="carta" class="pantalla activa"><div class="hoja" id="hoja"></div></section>
+<button id="estrella" type="button" aria-label="Ver nuestros recuerdos">
+  <span class="astro"><span class="cola"></span>
+    <svg viewBox="0 0 24 24"><path fill="#ffe29a" d="M12 1l2.6 7.4L22.5 9l-6.200 4.900L18.500 22 12 17.300 5.500 22l2.200-8.100L1.500 9l7.900-.600z"/></svg></span>
+  <small>toca la estrella</small>
+</button>
+<section id="historia" class="pantalla"><div id="barras"></div></section>
+<section id="final" class="pantalla">
+  <svg viewBox="0 0 100 90" aria-hidden="true"><path id="hilo" pathLength="1" d="M0 78 C18 92 36 88 50 76 C30 60 8 46 10 26 C12 6 40 4 50 24 C60 4 88 6 90 26 C92 46 70 60 50 76 C66 90 84 88 100 74"/></svg>
+  <h2 id="fin-titulo"></h2><p id="fin-texto"></p>
+  <div class="final-botones">
+    <button id="otra" type="button">Ver nuestros recuerdos otra vez</button>
+    <button id="ir-2027" type="button">Vamos, 2027 nos espera</button>
+  </div>
+</section>
+<section id="previa-fuegos" class="pantalla" aria-label="Mensaje previo a los fuegos artificiales">
+  <p id="previa-texto">Espero ver contigo más adelante los fuegos artificiales...</p>
+  <small id="previa-hint">toca para continuar</small>
+</section>
+<section id="panecillo" class="pantalla" aria-label="Fuegos artificiales en El Panecillo">
+  <button id="cerrar-panecillo" type="button" aria-label="Volver">← volver</button>
+  <iframe id="panecillo-frame" src="about:blank" title="El Panecillo" allow="autoplay"></iframe>
+</section>
+<canvas id="petalos" aria-hidden="true"></canvas>
+
+<script src="recuerdos.js"></script>
+<script>
+const D = window.NUESTRA;
+const $ = id => document.getElementById(id);
+if(!D){ document.body.innerHTML = '<p style="padding:30px;text-align:center">No pude leer recuerdos.js. Revisa que esté en esta carpeta y que no falte ninguna coma o comilla.</p>'; throw new Error('recuerdos.js'); }
+function crea(tag, clase, texto, padre){ const e=document.createElement(tag); if(clase) e.className=clase; if(texto!==undefined) e.textContent=texto; if(padre) padre.appendChild(e); return e; }
+function ver(id){ document.querySelectorAll('.pantalla').forEach(p => p.classList.toggle('activa', p.id===id)); }
+const cancion = orden => parent.postMessage('cancion:'+orden, '*'); // la canción vive en ronda.html
+
+// ---- Carta ----
+const hoja = $('hoja');
+const PETALO = 'M12 12 C9.6 8.8 8.7 5.6 10.6 3.5 C11.1 3 11.6 3.5 12 4.6 C12.4 3.5 12.9 3 13.4 3.5 C15.3 5.6 14.4 8.8 12 12Z';
+['a','b','c','d'].forEach(c => hoja.insertAdjacentHTML('beforeend', `<svg class="flor ${c}" viewBox="0 0 24 24">`+
+  [0,72,144,216,288].map(g => `<path fill="currentColor" d="${PETALO}" transform="rotate(${g} 12 12)"/>`).join('')+'<circle cx="12" cy="12" r="1.5" fill="#fff"/></svg>'));
+const lineas = [crea('h1','aparece',D.carta.titulo,hoja), ...D.carta.parrafos.map(t => crea('p','aparece',t,hoja))];
+if(D.carta.firma) lineas.push(crea('p','aparece',D.carta.firma,hoja));
+lineas.forEach((l,i) => setTimeout(() => l.classList.add('ya'), 500 + i*1200));
+
+// Tiempo de lectura: unas 3 palabras por segundo, mínimo 8 segundos
+const palabras = D.carta.parrafos.join(' ').trim().split(/\s+/).length;
+const espera = Math.max(8000, palabras/3*1000 + 1500, lineas.length*1200 + 1500);
+setTimeout(estrellaFugaz, espera);
+
+function estrellaFugaz(){
+  const b = $('estrella'), cola = b.querySelector('.cola');
+  b.style.display = 'block';
+  const dx = innerWidth*0.65, dy = -innerHeight*0.85;
+  cola.style.transform = `rotate(${Math.atan2(dy,dx)}rad)`;
+  b.animate([{transform:`translate(${dx}px,${dy}px) scale(.5)`},{transform:'none'}], {duration:1700, easing:'cubic-bezier(.25,.6,.3,1)'})
+    .onfinish = () => b.classList.add('lista');
+}
+$('estrella').onclick = () => { $('estrella').style.display='none'; ver('historia'); empezar(); };
+
+// ---- Recuerdos tipo Wrapped ----
+const laminas = [
+  {tipo:'portada'},
+  ...D.recuerdos.map(r => Object.assign({tipo: /\.(mp4|webm|mov|m4v)$/i.test(r.archivo) ? 'video' : 'foto'}, r)),
+  ...(D.datos||[]).map(d => Object.assign({tipo:'dato'}, d)),
+  {tipo:'resumen'}
+];
+const EFECTOS = ['zoom','polaroid','desliza','circulo','bruma'];
+const barras = $('barras'), historia = $('historia');
+laminas.forEach(() => crea('b','',undefined, crea('i','',undefined,barras)));
+let n = 0, pasado = 0, antes = 0, pausa = false, video = null, actual = null, corriendo = false, turno = 0, silencio = 0;
+
+function empezar(){ corriendo = true; antes = performance.now(); mostrar(0); requestAnimationFrame(reloj); }
+
+function soltarVideo(){ if(video){ video.pause(); if(!video.muted) cancion('sigue'); video = null; } }
+
+function mostrar(i){
+  soltarVideo();
+  n = i; pasado = 0; pausa = false; const vez = ++turno, L = laminas[i];
+  const s = crea('div', 'lamina t-' + EFECTOS[i % EFECTOS.length]);
+  if(L.tipo==='portada'){ s.classList.add('rosa'); crea('h1','grande',D.portada.titulo,s); crea('p','frase',D.portada.texto,s); }
+  if(L.tipo==='dato'){ s.classList.add('rosa'); crea('div','numero',L.numero,s); crea('p','frase',L.texto,s); }
+  if(L.tipo==='resumen'){ s.classList.add('rosa'); crea('div','numero',D.recuerdos.length,s); crea('p','frase','recuerdos de este año, y los que nos faltan',s); }
+  if(L.tipo==='foto' || L.tipo==='video'){
+    const fondo = crea('div','fondo',undefined,s), marco = crea('div','marco',undefined,s);
+    if(L.texto) crea('p','frase',L.texto,s);
+    const m = document.createElement(L.tipo==='foto' ? 'img' : 'video');
+    m.onerror = () => { if(vez!==turno) return; video = null; cancion('sigue'); marco.textContent=''; crea('div','falta','Aquí va: '+L.archivo, marco); };
+    m.src = L.archivo; marco.appendChild(m);
+    if(L.tipo==='foto') fondo.style.backgroundImage = `url("${encodeURI(L.archivo)}")`;
+    else {
+      video = m; m.playsInline = true; m.muted = !L.sonido; m.onended = () => { if(vez===turno) avanzar(1); };
+      if(L.sonido) cancion('pausa');
+      m.play().catch(() => { if(vez!==turno) return; m.muted = true; cancion('sigue'); m.play().catch(()=>{}); });
+    }
+  }
+  const vieja = actual; actual = s; historia.appendChild(s);
+  if(vieja) setTimeout(() => vieja.remove(), 1200);
+  [...barras.children].forEach((b,k) => b.firstChild.style.width = k<i ? '100%' : '0');
+}
+
+function avanzar(paso){
+  const i = n + paso;
+  if(i >= laminas.length){
+    corriendo = false; soltarVideo(); ver('final');
+    silencio = setTimeout(() => cancion('pausa'), 4600); // cuando el corazón termina de dibujarse
+    return;
+  }
+  mostrar(Math.max(0,i));
+}
+
+function reloj(ahora){
+  if(!corriendo) return;
+  const dt = Math.max(0, ahora - antes); antes = ahora;
+  let p;
+  if(video && video.duration) p = video.currentTime / video.duration;   // el video pasa cuando termina
+  else { if(!pausa) pasado += dt; p = pasado / (laminas[n].tipo==='video' ? 6000 : 5500); if(p>=1){ avanzar(1); p = 0; } }
+  if(corriendo) barras.children[n].firstChild.style.width = Math.min(1,p)*100 + '%';
+  if(corriendo) requestAnimationFrame(reloj);
+}
+
+// Toque: derecha avanza, izquierda devuelve; dejar presionado pausa
+let toque = 0;
+historia.onpointerdown = () => { toque = performance.now(); pausa = true; if(video) video.pause(); };
+historia.onpointerup = e => {
+  if(!toque) return;
+  const corto = performance.now() - toque < 350; toque = 0; pausa = false;
+  if(corto) avanzar(e.clientX < innerWidth*0.3 ? -1 : 1);
+  else if(video) video.play().catch(()=>{});
+};
+historia.onpointercancel = () => { toque = 0; pausa = false; if(video) video.play().catch(()=>{}); };
+
+// ---- Final + Previa + El Panecillo ----
+let abriendoPanecillo = false, previaTextoTimer = 0, previaHintTimer = 0, previaAutoTimer = 0, pausaPetalosTimer = 0, unloadPanecilloTimer = 0;
+function limpiarTimersPrevia(){
+  clearTimeout(previaTextoTimer);
+  clearTimeout(previaHintTimer);
+  clearTimeout(previaAutoTimer);
+  clearTimeout(pausaPetalosTimer);
+  clearTimeout(unloadPanecilloTimer);
+}
+function abrirPanecillo(){
+  if(abriendoPanecillo) return;
+  abriendoPanecillo = true;
+  limpiarTimersPrevia();
+  ver('panecillo');
+  const marco = $('panecillo-frame');
+  if(marco.getAttribute('src') !== 'panecillo.html') marco.setAttribute('src', 'panecillo.html');
+  pausaPetalosTimer = setTimeout(pausarPetalos, 1050);
+}
+
+$('fin-titulo').textContent = D.final.titulo;
+$('fin-texto').textContent = D.final.texto;
+$('otra').onclick = () => {
+  abriendoPanecillo = false; limpiarTimersPrevia(); reanudarPetalos();
+  clearTimeout(silencio); cancion('sigue'); ver('historia');
+  if(actual){ actual.remove(); actual = null; }
+  empezar();
+};
+$('ir-2027').onclick = () => {
+  abriendoPanecillo = false; limpiarTimersPrevia(); reanudarPetalos();
+  clearTimeout(silencio); cancion('pausa');
+  $('previa-texto').classList.remove('ya');
+  $('previa-hint').classList.remove('ya');
+  ver('previa-fuegos');
+  previaTextoTimer = setTimeout(() => $('previa-texto').classList.add('ya'), 300);
+  previaHintTimer = setTimeout(() => $('previa-hint').classList.add('ya'), 2800);
+  previaAutoTimer = setTimeout(abrirPanecillo, 5600);
+};
+$('previa-fuegos').onclick = abrirPanecillo;
+$('cerrar-panecillo').onclick = () => {
+  abriendoPanecillo = false; limpiarTimersPrevia(); reanudarPetalos();
+  ver('final');
+  unloadPanecilloTimer = setTimeout(() => $('panecillo-frame').setAttribute('src', 'about:blank'), 1050);
+};
+
+// ---- Pétalos de sakura ----
+const lienzo = $('petalos'), g = lienzo.getContext('2d');
+function medir(){ lienzo.width = innerWidth; lienzo.height = innerHeight; }
+addEventListener('resize', medir); medir();
+const petalos = Array.from({length:24}, () => ({x:Math.random()*innerWidth, y:Math.random()*innerHeight, t:4+Math.random()*5,
+  v:18+Math.random()*26, f:Math.random()*7, c:['#ffc2d4','#ffd9e4','#ffaac4'][Math.floor(Math.random()*3)]}));
+let previo = 0, petalosPausados = false, petalosRaf = 0;
+function caer(ahora){
+  if(petalosPausados){ petalosRaf = 0; return; }
+  const dt = Math.min(.05, (ahora - previo)/1000 || 0); previo = ahora || 0;
+  g.clearRect(0,0,lienzo.width,lienzo.height);
+  petalos.forEach(p => {
+    p.f += dt; p.y += p.v*dt; p.x += (Math.sin(p.f)*18 - 10)*dt;
+    if(p.y > innerHeight+15 || p.x < -15){ p.y = -15; p.x = Math.random()*(innerWidth+80); }
+    g.save(); g.translate(p.x,p.y); g.rotate(p.f*.8); g.globalAlpha = .55; g.fillStyle = p.c;
+    g.beginPath(); g.moveTo(0,p.t*.9);
+    g.bezierCurveTo(-p.t*.9,p.t*.45,-p.t*.85,-p.t*.65,-p.t*.28,-p.t*.95); g.lineTo(0,-p.t*.68); g.lineTo(p.t*.28,-p.t*.95);
+    g.bezierCurveTo(p.t*.85,-p.t*.65,p.t*.9,p.t*.45,0,p.t*.9); g.fill(); g.restore();
+  });
+  petalosRaf = requestAnimationFrame(caer);
+}
+function pausarPetalos(){ petalosPausados = true; if(petalosRaf){ cancelAnimationFrame(petalosRaf); petalosRaf = 0; } }
+function reanudarPetalos(){ if(petalosPausados){ petalosPausados = false; previo = performance.now(); petalosRaf = requestAnimationFrame(caer); } }
+petalosRaf = requestAnimationFrame(caer);
+</script>
+</body>
+</html>
